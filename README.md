@@ -1,8 +1,8 @@
 # Medical Image Scaling Using Bilinear Interpolation
 
-\<p align="center">   \<strong>A MATLAB/Simulink-Based Functional Simulation\</strong> \</p>
+**A MATLAB/Simulink-Based Functional Simulation**
 
-\<p align="center">   Digital Image Processing | Hardware-Oriented Architecture | MATLAB & Simulink \</p>
+Digital Image Processing | Hardware-Oriented Architecture | MATLAB & Simulink
 
 ---
 
@@ -10,89 +10,103 @@
 
 Image scaling is a fundamental operation in digital image processing, particularly in applications requiring images to be adapted to different spatial resolutions.
 
-This project presents the design and functional simulation of a hardware-oriented image scaling system using MATLAB and Simulink. The system performs both upscaling and downscaling operations using bilinear interpolation.
+This project presents the design and functional simulation of a hardware-oriented image scaling system using MATLAB and Simulink.
 
-The developed architecture incorporates BRAM-like memory modeling, a Finite State Machine (FSM)-based controller, address generation, pixel capture, image processing, and frame buffering.
-
-Two scaling operations are implemented:
+The system performs two operations:
 
 - **Upscaling:** Increasing image resolution from 200 × 200 to 300 × 300 pixels.
 - **Downscaling:** Reducing image resolution from 200 × 200 to 100 × 100 pixels.
 
-An additional anti-aliasing filtering stage is integrated into the downscaling process to attenuate high-frequency components before interpolation.
+Bilinear interpolation is used for both operations. An anti-aliasing filtering stage is additionally incorporated into downscaling to attenuate high-frequency components before interpolation.
+
+The architecture includes BRAM-like memory modeling, an FSM-based controller, address generation, pixel capture, image processing, and frame buffering.
+
+---
 
 ## 2. System Architecture
 
-The system is organized into modular functional units, each responsible for a specific stage of the image processing pipeline.
+The developed system consists of six main functional components.
 
-### Main Components
-
-| Component             | Function                                                       |
-| --------------------- | -------------------------------------------------------------- |
-| BRAM Memory Model     | Stores and provides access to image pixel values.              |
-| FSM Controller        | Coordinates the processing sequence and control signals.       |
-| Address Generator     | Generates memory addresses for pixel access.                   |
-| Pixel Capture Unit    | Retrieves four neighboring pixels required for interpolation.  |
-| Image Processing Unit | Performs bilinear interpolation and anti-aliasing operations.  |
-| Frame Buffer          | Stores processed pixel values for output image reconstruction. |
+| Component | Function |
+|---|---|
+| BRAM Memory Model | Stores and provides access to image pixel values. |
+| FSM Controller | Coordinates the processing sequence. |
+| Address Generator | Generates memory addresses for pixel access. |
+| Pixel Capture Unit | Retrieves four neighboring pixels. |
+| Image Processing Unit | Performs interpolation and anti-aliasing. |
+| Frame Buffer | Stores processed pixel values. |
 
 ### Processing Pipeline
 
-```mermaid
-flowchart TD
-    A["Input Image (200 × 200)"] --> B["BRAM Memory Model"]
-    B --> C["Address Generator"]
-    C --> D["Pixel Capture"]
-    D --> E["Image Processing Unit"]
-    E --> F["Frame Buffer"]
-    F --> G["Output Image"]
+The main data processing sequence is illustrated below:
+
+```text
+       INPUT IMAGE
+            |
+            v
+      BRAM MEMORY
+            |
+            v
+    ADDRESS GENERATOR
+            |
+            v
+      PIXEL CAPTURE
+            |
+            v
+   IMAGE PROCESSING UNIT
+            |
+            v
+       FRAME BUFFER
+            |
+            v
+       OUTPUT IMAGE
 ```
 
-The FSM controller coordinates the processing stages and manages the operation sequence.
+The FSM controller coordinates these stages and manages the processing sequence.
+
+---
 
 ## 3. Image Scaling Methods
 
 ### 3.1 Bilinear Interpolation
 
-Bilinear interpolation is a two-dimensional interpolation technique that estimates a new pixel intensity using four neighboring pixels.
+Bilinear interpolation estimates a new pixel intensity using four neighboring pixels surrounding the target coordinate.
 
 The interpolation equation is:
 
-```math
-P(x,y) = (1-a)(1-b)P_{00} + a(1-b)P_{10} + (1-a)bP_{01} + abP_{11}
-```
+**P(x,y) = (1 − a)(1 − b)P₀₀ + a(1 − b)P₁₀ + (1 − a)bP₀₁ + abP₁₁**
 
 Where:
 
-- P00, P10, P01, and P11 represent the four neighboring pixel values.
-- a and b represent the fractional distances in horizontal and vertical directions.
+- P₀₀, P₁₀, P₀₁, and P₁₁ represent the four neighboring pixel values.
+- a and b represent fractional distances in horizontal and vertical directions.
 
 Q8 fixed-point representation is used in the upscaling implementation.
 
 ### 3.2 Upscaling
 
-The upscaling operation increases the input image dimensions from 200 × 200 to 300 × 300 pixels.
+The input image is enlarged from 200 × 200 to 300 × 300 pixels.
 
-Bilinear interpolation estimates the additional pixel values using the surrounding input pixels.
+Bilinear interpolation estimates additional pixel values using the surrounding input pixels.
 
 ### 3.3 Downscaling and Anti-Aliasing
 
-The downscaling operation reduces the input image dimensions from 200 × 200 to 100 × 100 pixels.
+The input image is reduced from 200 × 200 to 100 × 100 pixels.
 
-To minimize potential aliasing artifacts, a separable low-pass filter is applied before interpolation.
+A separable low-pass filter is applied before interpolation to reduce high-frequency components.
 
 The filter coefficients are:
 
-```math
-h = \frac{1}{4}\begin{bmatrix}1 & 2 & 1\end{bmatrix}
-```
+**h = ¼ [1  2  1]**
 
-The filtering process consists of two stages:
+The filtering process consists of:
 
 1. Horizontal filtering.
 2. Vertical filtering.
 
 The filtered image is subsequently processed using bilinear interpolation.
+
+---
 
 ## 4. Simulation Results
 
@@ -100,29 +114,33 @@ The system was evaluated using a 200 × 200 grayscale sample image.
 
 ### 4.1 Original Input Image
 
+![Original Input Image](results/Original_200x200.png)
 
+*Figure 1. Original grayscale input image (200 × 200).*
 
 ### 4.2 Upscaling Result
 
+![Upscaling Result](results/Upscale_300x300.png)
 
-
-The input image is enlarged to 300 × 300 pixels using bilinear interpolation.
+*Figure 2. Upscaled output image (300 × 300).*
 
 ### 4.3 Downscaling Result
 
+![Downscaling Result](results/Downscale_100x100.png)
 
-
-The image is reduced to 100 × 100 pixels.
+*Figure 3. Downscaled output image (100 × 100).*
 
 ### 4.4 Downscaling with Anti-Aliasing
 
+![Anti-Aliasing Result](results/Downscaled_AntiAliasing_100x100.png)
 
+*Figure 4. Downscaled image with anti-aliasing filtering.*
 
-A low-pass filtering stage is incorporated before interpolation to reduce high-frequency components.
+---
 
 ## 5. Performance Evaluation
 
-The generated images are compared with MATLAB reference outputs using four quantitative image quality metrics:
+The generated images are compared with MATLAB reference outputs using four image quality metrics:
 
 - Mean Squared Error (MSE)
 - Mean Absolute Error (MAE)
@@ -131,14 +149,14 @@ The generated images are compared with MATLAB reference outputs using four quant
 
 ### Quantitative Results
 
-| Evaluation Metric |  Upscaling | Downscaling |
-| ----------------- | ---------: | ----------: |
-| Input Dimensions  |  200 × 200 |   200 × 200 |
-| Output Dimensions |  300 × 300 |   100 × 100 |
-| MSE               |     1.5239 |     76.3122 |
-| MAE               |     0.5617 |      4.6118 |
-| PSNR              | 46.3012 dB |  29.3049 dB |
-| Global SSIM       |     0.9996 |      0.9817 |
+| Evaluation Metric | Upscaling | Downscaling |
+|---|---:|---:|
+| Input Dimensions | 200 × 200 | 200 × 200 |
+| Output Dimensions | 300 × 300 | 100 × 100 |
+| MSE | 1.5239 | 76.3122 |
+| MAE | 0.5617 | 4.6118 |
+| PSNR | 46.3012 dB | 29.3049 dB |
+| Global SSIM | 0.9996 | 0.9817 |
 
 The upscaling experiment achieves a PSNR of 46.30 dB and a Global SSIM of 0.9996, indicating high similarity to the MATLAB reference output.
 
@@ -146,13 +164,19 @@ The downscaling experiment achieves a PSNR of 29.30 dB and a Global SSIM of 0.98
 
 ### 5.1 Upscaling Comparison
 
+![Upscaling Comparison](results/Upscale_Comparison.png)
 
+*Figure 5. Comparison between the original image, Simulink output, and MATLAB reference.*
 
 ### 5.2 Downscaling Comparison
 
+![Downscaling Comparison](results/Downscale_Comparison.png)
 
+*Figure 6. Comparison between the original image, Simulink output, and MATLAB reference.*
 
-The numerical results are also provided in `data/Final_Metrics_Table.csv`.
+The numerical evaluation results are available in `data/Final_Metrics_Table.csv`.
+
+---
 
 ## 6. Repository Structure
 
@@ -171,9 +195,8 @@ medical_image_scaling/
 │   ├── Downscale_Comparison.png
 │   ├── Upscale_MATLAB_Reference.png
 │   ├── Downscale_MATLAB_Reference.png
-│   └── matlab_figures/
-│       ├── Upscale_Comparison.fig
-│       └── Downscale_Comparison.fig
+│   ├── Upscale_Comparison.fig
+│   └── Downscale_Comparison.fig
 │
 ├── data/
 │   ├── Final_Metrics_Table.csv
@@ -185,32 +208,35 @@ medical_image_scaling/
 └── README.md
 ```
 
+---
+
 ## 7. How to Run
 
 ### Requirements
 
 - MATLAB
 - Simulink
-- MATLAB environment compatible with the saved model
+- Compatible MATLAB environment for the saved model
 
 ### Execution Steps
 
 1. Clone or download this repository.
-2. Open MATLAB and navigate to the repository directory.
-3. If required by the model, load the saved workspace:
+2. Open MATLAB.
+3. Navigate to the repository directory.
+4. Load the saved workspace if required:
 
 ```matlab
 load('data/Project_Workspace.mat');
 ```
 
-4. Open the Simulink model:
+5. Open the Simulink model:
 
 ```matlab
 open_system('simulink/Project_Simulink.slx');
 ```
 
-5. Run the simulation through the Simulink interface.
-6. Examine the generated images and evaluation results.
+6. Run the simulation through the Simulink interface.
+7. Examine the generated images and evaluation metrics.
 
 To inspect the saved simulation results:
 
@@ -218,7 +244,7 @@ To inspect the saved simulation results:
 results = load('data/Project4_Final_Results.mat');
 ```
 
-The results file includes the original image, resized outputs, MATLAB reference images, pixel data, and evaluation metrics.
+---
 
 ## 8. Limitations and Future Work
 
@@ -239,6 +265,8 @@ Potential future improvements include:
 - Implementing the architecture on FPGA hardware.
 - Evaluating hardware resource utilization and processing performance.
 
+---
+
 ## 9. Technologies Used
 
 - MATLAB
@@ -253,5 +281,3 @@ Potential future improvements include:
 ---
 
 **Project Category:** Digital Image Processing and Hardware-Oriented Functional Simulation
-
-
